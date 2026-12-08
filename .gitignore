@@ -1,0 +1,21 @@
+# local build output
+*.pyc
+__pycache__/
+.venv/
+
+# extension build scratch
+extension/*.tmp/
+extension/unpacked/
+
+# local env for the demo host
+.env
+.env.local
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# do not ignore the store itself: data.json is the fixture
+!data.json

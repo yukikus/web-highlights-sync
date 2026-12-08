@@ -1,0 +1,45 @@
+services:
+  viewer:
+    build: .
+    image: web-highlights-viewer:local
+    container_name: web-highlights-viewer
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      STORE_PATH: /srv/data.json
+    volumes:
+      # store is mounted read-only: the demo never writes to it
+      - ./data.json:/srv/data.json:ro
+    networks:
+      - web
+    # no published port: Caddy is the only entry point
+    expose:
+      - "8080"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: web-highlights-caddy
+    restart: unless-stopped
+    depends_on:
+      - viewer
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web
+
+networks:
+  web:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
